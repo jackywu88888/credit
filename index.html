@@ -202,28 +202,32 @@
     .serial-number {
       position: absolute;
       top: 8px;
-      right: 12px;
+      right: 10px;
       font-weight: bold;
-      font-size: 16px;
+      font-size: 14px;
       color: #fff;
       background: #4CAF50;
       border-radius: 50%;
-      width: 28px;
-      height: 28px;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 2;
       box-shadow: 0 1px 4px #0002;
+      box-sizing: border-box;
+      line-height: 1;
     }
     
     @media screen and (max-width: 600px) {
       .serial-number {
         top: 6px !important;
         right: 8px !important;
-        font-size: 15px !important;
-        width: 24px !important;
-        height: 24px !important;
+        font-size: 13px !important;
+        min-width: 32px !important;
+        height: 32px !important;
+        padding: 0 5px !important;
       }
     }
 
@@ -326,7 +330,7 @@
       <label>選擇條碼類型:</label>
       <select id="barcodeType">
         <option value="YYMM">年+月</option>
-        <option value="MMDD">月+日</option>
+        <option value="MMDD" selected>月+日</option>
       </select>
       <label>第一段條碼 (9碼)</label>
       <input type="text" id="firstBarcode" maxlength="9" pattern="[A-Za-z0-9]{9}" title="請輸入 9 位英文或數字" required oninput="this.value=this.value.toUpperCase();" />
@@ -531,6 +535,7 @@
   // --- 修改：原始 QR Code 生成函數，現在接收資料作為參數 ---
   function generateQRCode(dataArray) {
     const container = document.getElementById("outputContainer");
+    const barcodeTypeLabel = document.getElementById("barcodeType").selectedOptions[0].text;
     
     dataArray.forEach((data, i) => {
       const { firstBarcode, secondBarcode, thirdBarcode } = data;
@@ -538,6 +543,11 @@
 
       const wrapper = document.createElement("div");
       wrapper.className = "qr-wrapper";
+
+      const typeLabel = document.createElement("div");
+      typeLabel.textContent = barcodeTypeLabel;
+      typeLabel.style.cssText = "font-size:13px; color:#555; letter-spacing:1px; text-align:center; margin-bottom:4px; width:100%;";
+      wrapper.appendChild(typeLabel);
 
       const title = document.createElement("div");
       title.textContent = "繳款條碼";
@@ -573,6 +583,8 @@
     const container = document.getElementById("outputContainer");
     document.getElementById("downloadAllBtn").style.display = "none"; // 三段式條碼沒有全部下載按鈕
 
+    const barcodeTypeLabel = document.getElementById("barcodeType").selectedOptions[0].text;
+
     dataArray.forEach((data, i) => {
       const { firstBarcode, secondBarcode, thirdBarcode } = data;
       const card = document.createElement('div');
@@ -580,7 +592,10 @@
 
       card.innerHTML = `
           <div class="barcode-card-header">
-              <h3>超商繳費條碼</h3>
+              <div>
+                <div style="font-size:13px;color:#555;margin-bottom:4px;">${barcodeTypeLabel}</div>
+                <h3>超商繳費條碼</h3>
+              </div>
               <span class="card-id">${i + 1}</span>
           </div>
           <div class="barcode-item"><svg id="barcode1_${i}"></svg></div>
@@ -646,3 +661,4 @@
   </script>
 </body>
 </html>
+
